@@ -1,0 +1,59 @@
+<%- include('partials/header') %>
+
+<% if (typeof bookedRef !== 'undefined' && bookedRef) { %>
+  <p><a href="/check/Booking?col=bookingRefNum&val=<%= bookedRef %>">See the new row in the Booking table</a></p>
+<% } %>
+
+<h2>1. Choose a flight</h2>
+<form method="get" action="/bookings">
+  <select name="flight" required>
+    <option value="">-- select a flight --</option>
+    <% flights.forEach(f => { const v = f.flightNum + '|' + f.departureDate; %>
+      <option value="<%= v %>" <%= (flightNum + '|' + departureDate) === v ? 'selected' : '' %>>
+        <%= f.departureDate %> · <%= f.flightNum %> · <%= f.departureCode %> → <%= f.arrivalCode %> · <%= f.departureTime %>
+      </option>
+    <% }) %>
+  </select>
+  <button>Show open seats</button>
+</form>
+
+<% if (flightNum && departureDate) { %>
+  <h2>2. Book a seat on <%= flightNum %>, <%= departureDate %></h2>
+
+  <% if (seats.length === 0) { %>
+    <p class="muted">No open seats with a fare on this flight.</p>
+  <% } else { %>
+  <form method="post" action="/bookings">
+    <input type="hidden" name="flightNum" value="<%= flightNum %>">
+    <input type="hidden" name="departureDate" value="<%= departureDate %>">
+
+    <label>Email</label>
+    <input name="email" value="<%= form.email || '' %>" size="35">
+
+    <label>Trip name</label>
+    <input name="tripName" value="<%= form.tripName || '' %>" size="35">
+
+    <label>Seat (<%= seats.length %> open)</label>
+    <select name="seatNum">
+      <% seats.forEach(s => { %>
+        <option value="<%= s.seatNum %>" <%= form.seatNum === s.seatNum ? 'selected' : '' %>>
+          <%= s.seatNum %> · <%= s.cabinClass %> · <%= s.seatType %> · <%= s.totalFare %> <%= s.currency %>
+        </option>
+      <% }) %>
+    </select>
+
+    <label>Meal</label>
+    <select name="mealCode">
+      <% meals.forEach(m => { %>
+        <option value="<%= m.mealCode %>" <%= form.mealCode === m.mealCode ? 'selected' : '' %>>
+          <%= m.mealCode %> · <%= m.description %> · +<%= m.price %>
+        </option>
+      <% }) %>
+    </select>
+
+    <p><button>Book seat</button></p>
+  </form>
+  <% } %>
+<% } %>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,8 @@
+<%- include('partials/header') %>
+<table>
+  <tr><th>Table</th><th>Rows</th></tr>
+  <% counts.forEach(c => { %>
+  <tr><td><a href="/check/<%= c.table %>"><%= c.table %></a></td><td><%= c.n %></td></tr>
+  <% }) %>
+</table>
+<%- include('partials/footer') %>

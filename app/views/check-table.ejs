@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+<form method="get">
+  <select name="col">
+    <% columns.forEach(c => { %><option <%= c === col ? 'selected' : '' %>><%= c %></option><% }) %>
+  </select>
+  = <input name="val" value="<%= val || '' %>" placeholder="value">
+  <button>Filter</button> <a href="/check/<%= table %>">Clear</a>
+</form>
+<p class="muted"><%= rows.length %> row(s), max 50 shown</p>
+<table>
+  <tr><% columns.forEach(c => { %><th><%= c %></th><% }) %></tr>
+  <% rows.forEach(r => { %>
+  <tr><% columns.forEach(c => { %><td><%= r[c] === null ? '—' : r[c] %></td><% }) %></tr>
+  <% }) %>
+</table>
+<%- include('partials/footer') %>

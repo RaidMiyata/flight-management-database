@@ -1,0 +1,79 @@
+<%- include('partials/header') %>
+<p>Create a consumer account, then plan a trip for them. Fields marked * are required.</p>
+
+<div style="display:flex; gap:48px; flex-wrap:wrap">
+  <section>
+    <h2>1. New account</h2>
+    <form method="post" action="/accounts/consumer">
+      <label for="email">Email *</label>
+      <input id="email" name="email" type="email" maxlength="255" value="<%= consumer.email || '' %>" required>
+      <label for="password">Password * (8+ characters)</label>
+      <input id="password" name="password" type="password" minlength="8" maxlength="255" required>
+      <label for="fName">First name *</label>
+      <input id="fName" name="fName" maxlength="50" value="<%= consumer.fName || '' %>" required>
+      <label for="lName">Last name *</label>
+      <input id="lName" name="lName" maxlength="50" value="<%= consumer.lName || '' %>" required>
+      <label for="dateOfBirth">Date of birth *</label>
+      <input id="dateOfBirth" name="dateOfBirth" type="date" min="1900-01-01" value="<%= consumer.dateOfBirth || '' %>" required>
+      <label for="phoneNo">Phone</label>
+      <input id="phoneNo" name="phoneNo" maxlength="20" placeholder="+1 519 555 0123" value="<%= consumer.phoneNo || '' %>">
+      <label for="street">Street</label>
+      <input id="street" name="street" maxlength="100" value="<%= consumer.street || '' %>">
+      <label for="city">City</label>
+      <input id="city" name="city" maxlength="60" value="<%= consumer.city || '' %>">
+      <label for="stateProvince">Province / state</label>
+      <input id="stateProvince" name="stateProvince" maxlength="60" value="<%= consumer.stateProvince || '' %>">
+      <label for="postalCode">Postal code</label>
+      <input id="postalCode" name="postalCode" maxlength="12" value="<%= consumer.postalCode || '' %>">
+      <label for="country">Country</label>
+      <input id="country" name="country" maxlength="60" value="<%= consumer.country || '' %>">
+      <p><button type="submit">Create account</button></p>
+    </form>
+  </section>
+
+  <section>
+    <h2>2. New trip</h2>
+    <form method="post" action="/accounts/trip">
+      <label for="tripEmail">Account email *</label>
+      <input id="tripEmail" name="email" type="email" maxlength="255" value="<%= trip.email || '' %>" required>
+      <label for="tripName">Trip name *</label>
+      <input id="tripName" name="tripName" maxlength="100" placeholder="Winter Break" value="<%= trip.tripName || '' %>" required>
+      <label for="destination">Destination</label>
+      <input id="destination" name="destination" maxlength="100" value="<%= trip.destination || '' %>">
+      <label for="startDate">Start date</label>
+      <input id="startDate" name="startDate" type="date" value="<%= trip.startDate || '' %>">
+      <label for="endDate">End date</label>
+      <input id="endDate" name="endDate" type="date" value="<%= trip.endDate || '' %>">
+      <p><button type="submit">Create trip</button></p>
+    </form>
+
+    <h2>Check an account's trips</h2>
+    <form method="get" action="/accounts/trips">
+      <input name="email" type="email" placeholder="email" value="<%= tripsEmail || '' %>" required>
+      <button type="submit">Show trips</button>
+    </form>
+  </section>
+</div>
+
+<% if (trips !== null) { %>
+  <h2>Trips for <%= tripsEmail %></h2>
+  <% if (trips.length === 0) { %>
+    <p class="muted">No trips yet.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Trip</th><th>Destination</th><th>Start</th><th>End</th><th>Active bookings</th></tr></thead>
+      <tbody>
+      <% for (const t of trips) { %>
+        <tr>
+          <td><%= t.tripName %></td><td><%= t.destination || '—' %></td>
+          <td><%= t.startDate || '—' %></td><td><%= t.endDate || '—' %></td>
+          <td><%= t.activeBookings %></td>
+        </tr>
+      <% } %>
+      </tbody>
+    </table>
+  <% } %>
+  <p class="muted">Raw rows: <a href="/check/Consumer?col=email&val=<%= encodeURIComponent(tripsEmail) %>">Consumer</a> ·
+    <a href="/check/Trip?col=email&val=<%= encodeURIComponent(tripsEmail) %>">Trip</a></p>
+<% } %>
+<%- include('partials/footer') %>

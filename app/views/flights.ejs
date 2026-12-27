@@ -1,0 +1,36 @@
+<%- include('partials/header') %>
+<p>Search direct flights by airport, departure date and maximum fare per passenger (CAD, including taxes and fees).</p>
+<form method="post" action="/flights">
+  <label for="departureCode">Departure airport (IATA code)</label>
+  <input id="departureCode" name="departureCode" maxlength="3" pattern="[A-Za-z]{3}" placeholder="YYZ" value="<%= values.departureCode || '' %>" required>
+  <label for="arrivalCode">Arrival airport (IATA code)</label>
+  <input id="arrivalCode" name="arrivalCode" maxlength="3" pattern="[A-Za-z]{3}" placeholder="YVR" value="<%= values.arrivalCode || '' %>" required>
+  <label for="departureDate">Departure date</label>
+  <input id="departureDate" name="departureDate" type="date" value="<%= values.departureDate || '' %>" required>
+  <label for="budget">Maximum fare (CAD)</label>
+  <input id="budget" name="budget" type="number" min="0" max="999999999.99" step="0.01" value="<%= values.budget || '' %>" required>
+  <p><button type="submit">Search flights</button></p>
+</form>
+<% if (rows !== null) { %>
+  <h2>Search results</h2>
+  <% if (rows.length === 0) { %>
+    <p>No matching fares found. Try another date, route or higher budget.</p>
+  <% } else { %>
+    <p><%= rows.length %> matching fare option(s), cheapest first. Seat availability is checked separately.</p>
+    <table>
+      <thead><tr><th>Flight</th><th>Airline</th><th>Departure (local)</th><th>Arrival (local)</th><th>Status</th><th>Cabin</th><th>Total fare</th></tr></thead>
+      <tbody>
+      <% for (const row of rows) { %>
+        <tr>
+          <td><%= row.flightNum %></td><td><%= row.airline %></td>
+          <td><%= row.departureCode %> <%= row.departureDate %> <%= row.departureTime %></td>
+          <td><%= row.arrivalCode %> <%= row.arrivalDate %> <%= row.arrivalTime %></td>
+          <td><%= row.status %></td><td><%= row.cabinClass %></td>
+          <td><%= row.currency %> <%= Number(row.totalFare).toFixed(2) %></td>
+        </tr>
+      <% } %>
+      </tbody>
+    </table>
+  <% } %>
+<% } %>
+<%- include('partials/footer') %>

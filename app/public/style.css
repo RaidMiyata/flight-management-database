@@ -1,0 +1,12 @@
+body  { font-family: system-ui, sans-serif; margin: 0; color: #222; }
+nav   { background: #4f2683; padding: 10px 20px; }
+nav a { color: #fff; margin-right: 16px; text-decoration: none; }
+main  { max-width: 1000px; margin: 20px auto; padding: 0 20px; }
+table { border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; }
+th    { background: #f2f2f2; }
+label { display: block; margin: 8px 0 2px; }
+input, select, button { padding: 4px 6px; }
+.error   { color: #b00020; font-weight: 600; }
+.success { color: #1b7f3b; font-weight: 600; }
+.muted   { color: #777; }

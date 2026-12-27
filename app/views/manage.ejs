@@ -1,0 +1,62 @@
+<%- include('partials/header') %>
+<p>Look up a booking by its reference, then cancel it or change its seat or meal.</p>
+
+<form method="post" action="/manage">
+  <label for="ref">Booking reference</label>
+  <input id="ref" name="ref" maxlength="6" pattern="[A-Za-z0-9]{6}" placeholder="K7Q2XM" value="<%= values.ref || '' %>" required>
+  <p><button type="submit">Look up booking</button></p>
+</form>
+
+<% if (booking) { %>
+  <h2>Booking <%= booking.bookingRefNum %></h2>
+  <table>
+    <thead><tr><th>Status</th><th>Flight</th><th>Date</th><th>Route</th><th>Seat</th><th>Meal</th><th>Trip</th><th>Paid</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="<%= booking.status === 'Cancelled' ? 'error' : 'success' %>"><%= booking.status %></td>
+        <td><%= booking.flightNum %><% if (booking.flightStatus !== 'Scheduled') { %> (<%= booking.flightStatus %>)<% } %></td>
+        <td><%= booking.departureDate %></td>
+        <td><%= booking.departureCode %> → <%= booking.arrivalCode %></td>
+        <td><%= booking.seatNum || '(none)' %></td>
+        <td><%= booking.mealCode %> – <%= booking.mealDescription %></td>
+        <td><%= booking.tripName %> (<%= booking.email %>)</td>
+        <td>$<%= booking.pricePaid %></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <% if (booking.status === 'Cancelled') { %>
+    <p class="muted">This booking is cancelled, so it can no longer be changed.</p>
+  <% } else { %>
+    <h3>Change seat</h3>
+    <form method="post" action="/manage/seat">
+      <input type="hidden" name="ref" value="<%= booking.bookingRefNum %>">
+      <label for="seatNum">New seat</label>
+      <input id="seatNum" name="seatNum" maxlength="3" pattern="[0-9]{1,2}[A-Za-z]" placeholder="6F" required>
+      <button type="submit">Change seat</button>
+      <p class="muted">Free seats on this flight:
+        <%= freeSeats.length ? freeSeats.map(s => s.seatNum).join(', ') : 'none' %></p>
+    </form>
+
+    <h3>Change meal</h3>
+    <form method="post" action="/manage/meal">
+      <input type="hidden" name="ref" value="<%= booking.bookingRefNum %>">
+      <label for="mealCode">Meal (only meals offered on this flight)</label>
+      <select id="mealCode" name="mealCode" required>
+        <% for (const m of meals) { %>
+          <option value="<%= m.mealCode %>" <%= m.mealCode === booking.mealCode ? 'selected' : '' %>><%= m.mealCode %> – <%= m.description %> ($<%= m.price %>)</option>
+        <% } %>
+      </select>
+      <button type="submit">Change meal</button>
+    </form>
+
+    <h3>Cancel booking</h3>
+    <form method="post" action="/manage/cancel"
+          onsubmit="return confirm('Cancel booking <%= booking.bookingRefNum %>? This frees its seat.');">
+      <input type="hidden" name="ref" value="<%= booking.bookingRefNum %>">
+      <button type="submit">Cancel this booking</button>
+    </form>
+  <% } %>
+  <p class="muted">To confirm a change in the table itself, open <a href="/check">Check tables</a> → Booking.</p>
+<% } %>
+<%- include('partials/footer') %>

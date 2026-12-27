@@ -1,0 +1,98 @@
+<%- include('partials/header') %>
+<%
+  // Small helpers so dates, times and money print the same way everywhere.
+  // mysql2 returns DATE columns as JS Date objects and DECIMAL columns as strings.
+  const day = d => {
+    if (!d) return '';
+    if (!(d instanceof Date)) return String(d).slice(0, 10);
+    const pad = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  };
+  const hm = t => (t ? String(t).slice(0, 5) : '');
+  const money = x => '$' + Number(x || 0).toFixed(2);
+%>
+
+<form method="post" action="/trips">
+  <label for="email">Account email</label>
+  <input type="email" id="email" name="email" maxlength="255" required
+         value="<%= locals.email || '' %>" placeholder="name@example.com">
+  <button type="submit">Show my trips</button>
+</form>
+
+<% if (locals.trips && trips.length) { %>
+  <h2>Trips for <%= consumer.fName %> <%= consumer.lName %></h2>
+  <table>
+    <thead>
+      <tr><th>Trip</th><th>Destination</th><th>Dates</th><th>Active flights</th><th>Total cost</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% trips.forEach(t => { %>
+        <tr>
+          <td><%= t.tripName %></td>
+          <td><%= t.destination %></td>
+          <td><%= day(t.startDate) %> to <%= day(t.endDate) %></td>
+          <td><%= t.activeFlights %></td>
+          <td><%= money(t.totalCost) %></td>
+          <td>
+            <form method="post" action="/trips/itinerary">
+              <input type="hidden" name="email" value="<%= email %>">
+              <input type="hidden" name="tripName" value="<%= t.tripName %>">
+              <button type="submit">View itinerary</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+
+<% if (locals.trip) { %>
+  <h2><%= trip.tripName %></h2>
+  <p>
+    Destination: <%= trip.destination %><br>
+    Dates: <%= day(trip.startDate) %> to <%= day(trip.endDate) %>
+  </p>
+
+  <% if (legs.length === 0) { %>
+    <p>No flights are booked on this trip yet.</p>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Booking</th><th>Flight</th><th>From</th><th>Departs</th><th>To</th><th>Arrives</th>
+          <th>Seat</th><th>Meal</th><th>Flight status</th><th>Booking status</th><th>Price paid</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% legs.forEach(l => { %>
+          <tr<%- l.bookingStatus === 'Cancelled' ? ' style="text-decoration: line-through; opacity: 0.6"' : '' %>>
+            <td><%= l.bookingRefNum %></td>
+            <td><%= l.flightNum %><br><small><%= l.airline %></small></td>
+            <td><%= l.departureCode %><br><small><%= l.departureCity %></small></td>
+            <td><%= day(l.departureDate) %> <%= hm(l.departureTime) %></td>
+            <td><%= l.arrivalCode %><br><small><%= l.arrivalCity %></small></td>
+            <td><%= day(l.arrivalDate) %> <%= hm(l.arrivalTime) %></td>
+            <td><%= l.seatNum ? l.seatNum + ' (' + l.cabinClass + ')' : 'Not chosen' %></td>
+            <td><%= l.meal %></td>
+            <td><%= l.flightStatus %></td>
+            <td><%= l.bookingStatus %></td>
+            <td><%= money(l.pricePaid) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th colspan="10">Total cost of active bookings (<%= trip.activeFlights %> of <%= legs.length %>; cancelled ones are not counted)</th>
+          <th><%= money(trip.totalCost) %></th>
+        </tr>
+      </tfoot>
+    </table>
+  <% } %>
+
+  <form method="post" action="/trips">
+    <input type="hidden" name="email" value="<%= email %>">
+    <button type="submit">Back to all trips</button>
+  </form>
+<% } %>
+
+<%- include('partials/footer') %>
